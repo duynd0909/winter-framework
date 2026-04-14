@@ -1,0 +1,351 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.tree-wrap { padding: 1rem 0; font-family: var(--font-mono); font-size: 13px; }
+.mod-section { margin-bottom: 1.5rem; }
+.mod-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px; border-radius: var(--border-radius-md);
+  margin-bottom: 6px; cursor: pointer; user-select: none;
+}
+.mod-header:hover { opacity: 0.85; }
+.mod-label { font-size: 13px; font-weight: 500; }
+.mod-phase { font-size: 11px; opacity: 0.75; margin-left: auto; }
+.tree-body { padding-left: 12px; display: block; }
+.tree-body.collapsed { display: none; }
+.pkg { color: var(--color-text-secondary); padding: 1px 0; line-height: 1.7; }
+.pkg .dir { color: var(--color-text-primary); font-weight: 500; }
+.pkg .cls { color: var(--color-text-secondary); }
+.pkg .iface { color: var(--color-text-info); }
+.pkg .ann { color: var(--color-text-warning); }
+.pkg .note { font-family: var(--font-sans); font-size: 11px; color: var(--color-text-tertiary); margin-left: 8px; }
+.indent1 { padding-left: 16px; }
+.indent2 { padding-left: 32px; }
+.indent3 { padding-left: 48px; }
+.chevron { font-size: 10px; transition: transform 0.15s; display: inline-block; }
+.chevron.open { transform: rotate(90deg); }
+.phase-pill {
+  font-size: 11px; padding: 2px 8px; border-radius: 9px; font-weight: 500;
+}
+</style>
+
+<div class="tree-wrap">
+
+<div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-tertiary);margin-bottom:1rem;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md)">
+src/main/java/<span style="color:var(--color-text-primary)">org/minispring/</span>
+</div>
+
+<div id="modules"></div>
+
+</div>
+
+<script>
+const modules = [
+  {
+    id: "core",
+    label: "core",
+    phase: "Phase 1–2",
+    bg: "#EEEDFE", color: "#3C3489",
+    desc: "Utilities, type conversion, I/O abstractions, env/properties",
+    tree: [
+      { indent: 0, text: "core/", type: "dir" },
+      { indent: 1, text: "io/", type: "dir" },
+      { indent: 2, text: "Resource.java", type: "iface", note: "getInputStream(), exists(), getURL()" },
+      { indent: 2, text: "ClassPathResource.java", type: "cls", note: "loads from classpath:" },
+      { indent: 2, text: "FileSystemResource.java", type: "cls", note: "loads from file:" },
+      { indent: 2, text: "UrlResource.java", type: "cls", note: "loads from http:// etc." },
+      { indent: 2, text: "ResourceLoader.java", type: "iface", note: "getResource(location)" },
+      { indent: 1, text: "convert/", type: "dir" },
+      { indent: 2, text: "ConversionService.java", type: "iface", note: "canConvert(), convert()" },
+      { indent: 2, text: "TypeConverter.java", type: "iface", note: "convertIfNecessary()" },
+      { indent: 2, text: "SimpleTypeConverter.java", type: "cls", note: "String→int/boolean/long" },
+      { indent: 2, text: "StringToNumberConverter.java", type: "cls" },
+      { indent: 1, text: "env/", type: "dir" },
+      { indent: 2, text: "Environment.java", type: "iface", note: "getProperty(key)" },
+      { indent: 2, text: "PropertySource.java", type: "cls", note: "abstraction over a property map" },
+      { indent: 2, text: "StandardEnvironment.java", type: "cls", note: "system props + env vars" },
+      { indent: 1, text: "util/", type: "dir" },
+      { indent: 2, text: "StringUtils.java", type: "cls", note: "hasText(), tokenize(), etc." },
+      { indent: 2, text: "ClassUtils.java", type: "cls", note: "forName(), isAssignable()" },
+      { indent: 2, text: "ReflectionUtils.java", type: "cls", note: "findField(), invokeMethod()" },
+      { indent: 2, text: "Assert.java", type: "cls", note: "notNull(), hasLength(), state()" },
+      { indent: 2, text: "PatternMatchUtils.java", type: "cls", note: "simpleMatch() for * wildcards" },
+      { indent: 2, text: "AntPathMatcher.java", type: "cls", note: "match /users/{id}, ** etc." },
+      { indent: 1, text: "annotation/", type: "dir" },
+      { indent: 2, text: "AnnotationUtils.java", type: "cls", note: "findAnnotation(), getMergedAnnotation()" },
+      { indent: 2, text: "MergedAnnotations.java", type: "iface", note: "meta-annotation search" },
+    ]
+  },
+  {
+    id: "beans",
+    label: "beans",
+    phase: "Phase 1–2",
+    bg: "#EEEDFE", color: "#3C3489",
+    desc: "BeanFactory, BeanDefinition, instantiation, property injection, lifecycle",
+    tree: [
+      { indent: 0, text: "beans/", type: "dir" },
+      { indent: 1, text: "factory/", type: "dir" },
+      { indent: 2, text: "BeanFactory.java", type: "iface", note: "getBean(name), getBean(type), containsBean()" },
+      { indent: 2, text: "ListableBeanFactory.java", type: "iface", note: "getBeanNamesForType(), getBeansOfType()" },
+      { indent: 2, text: "ConfigurableBeanFactory.java", type: "iface", note: "addBeanPostProcessor(), registerScope()" },
+      { indent: 2, text: "AutowireCapableBeanFactory.java", type: "iface", note: "createBean(), autowireBean()" },
+      { indent: 2, text: "BeanPostProcessor.java", type: "iface", note: "postProcessBefore/AfterInitialization()" },
+      { indent: 2, text: "BeanFactoryPostProcessor.java", type: "iface", note: "postProcessBeanFactory()" },
+      { indent: 2, text: "InitializingBean.java", type: "iface", note: "afterPropertiesSet()" },
+      { indent: 2, text: "DisposableBean.java", type: "iface", note: "destroy()" },
+      { indent: 2, text: "FactoryBean.java", type: "iface", note: "getObject(), getObjectType()" },
+      { indent: 1, text: "factory/support/", type: "dir" },
+      { indent: 2, text: "AbstractBeanFactory.java", type: "cls", note: "getBean() template, singleton cache" },
+      { indent: 2, text: "AbstractAutowireCapableBeanFactory.java", type: "cls", note: "createBean(), doCreateBean()" },
+      { indent: 2, text: "DefaultListableBeanFactory.java", type: "cls", note: "main concrete factory" },
+      { indent: 2, text: "BeanDefinitionRegistry.java", type: "iface", note: "registerBeanDefinition()" },
+      { indent: 2, text: "BeanDefinitionReader.java", type: "iface", note: "loadBeanDefinitions(resource)" },
+      { indent: 2, text: "XmlBeanDefinitionReader.java", type: "cls", note: "parses beans.xml" },
+      { indent: 1, text: "factory/annotation/", type: "dir" },
+      { indent: 2, text: "AutowiredAnnotationBeanPostProcessor.java", type: "cls", note: "@Autowired field/setter/ctor" },
+      { indent: 2, text: "RequiredAnnotationBeanPostProcessor.java", type: "cls" },
+      { indent: 1, text: "factory/config/", type: "dir" },
+      { indent: 2, text: "BeanDefinition.java", type: "iface", note: "scope, class, args, properties" },
+      { indent: 2, text: "BeanDefinitionHolder.java", type: "cls", note: "BeanDefinition + name + aliases" },
+      { indent: 2, text: "ConstructorArgumentValues.java", type: "cls", note: "indexed + generic args list" },
+      { indent: 2, text: "PropertyValues.java", type: "iface", note: "collection of PropertyValue" },
+      { indent: 2, text: "RuntimeBeanReference.java", type: "cls", note: "ref= in XML, resolved at runtime" },
+      { indent: 2, text: "SingletonBeanRegistry.java", type: "iface", note: "registerSingleton(), getSingleton()" },
+      { indent: 2, text: "Scope.java", type: "iface", note: "get(), remove() — for custom scopes" },
+      { indent: 1, text: "BeanWrapper.java", type: "iface", note: "setPropertyValue(), getPropertyValue()" },
+      { indent: 1, text: "BeanWrapperImpl.java", type: "cls", note: "reflection-based impl of BeanWrapper" },
+    ]
+  },
+  {
+    id: "context",
+    label: "context",
+    phase: "Phase 2–4",
+    bg: "#E1F5EE", color: "#085041",
+    desc: "ApplicationContext, events, i18n, classpath scanning, @Configuration",
+    tree: [
+      { indent: 0, text: "context/", type: "dir" },
+      { indent: 1, text: "ApplicationContext.java", type: "iface", note: "extends BeanFactory + EventPublisher + MessageSource" },
+      { indent: 1, text: "ConfigurableApplicationContext.java", type: "iface", note: "refresh(), close()" },
+      { indent: 1, text: "ApplicationContextAware.java", type: "iface", note: "setApplicationContext()" },
+      { indent: 1, text: "support/", type: "dir" },
+      { indent: 2, text: "AbstractApplicationContext.java", type: "cls", note: "refresh() template method" },
+      { indent: 2, text: "AbstractXmlApplicationContext.java", type: "cls" },
+      { indent: 2, text: "ClassPathXmlApplicationContext.java", type: "cls", note: "new ClassPathXmlApplicationContext(\"beans.xml\")" },
+      { indent: 2, text: "GenericApplicationContext.java", type: "cls", note: "programmatic registration" },
+      { indent: 1, text: "event/", type: "dir" },
+      { indent: 2, text: "ApplicationEvent.java", type: "cls", note: "base event class" },
+      { indent: 2, text: "ApplicationListener.java", type: "iface", note: "onApplicationEvent(E event)" },
+      { indent: 2, text: "ApplicationEventPublisher.java", type: "iface", note: "publishEvent()" },
+      { indent: 2, text: "ContextRefreshedEvent.java", type: "cls" },
+      { indent: 2, text: "ContextClosedEvent.java", type: "cls" },
+      { indent: 2, text: "SimpleApplicationEventMulticaster.java", type: "cls", note: "dispatches to listeners" },
+      { indent: 1, text: "annotation/", type: "dir" },
+      { indent: 2, text: "AnnotationConfigApplicationContext.java", type: "cls", note: "replaces XML entirely" },
+      { indent: 2, text: "ClassPathScanningCandidateComponentProvider.java", type: "cls", note: "finds @Component classes" },
+      { indent: 2, text: "ComponentScanBeanDefinitionParser.java", type: "cls" },
+      { indent: 2, text: "ConfigurationClassPostProcessor.java", type: "cls", note: "processes @Configuration + @Bean" },
+      { indent: 2, text: "ConfigurationClassParser.java", type: "cls", note: "parses @Import, @ComponentScan" },
+      { indent: 1, text: "i18n/", type: "dir" },
+      { indent: 2, text: "MessageSource.java", type: "iface", note: "getMessage(code, args, locale)" },
+      { indent: 2, text: "ResourceBundleMessageSource.java", type: "cls", note: "reads .properties files" },
+      { indent: 1, text: "expression/", type: "dir" },
+      { indent: 2, text: "ExpressionParser.java", type: "iface", note: "parseExpression(expressionString)" },
+      { indent: 2, text: "Expression.java", type: "iface", note: "getValue(context)" },
+      { indent: 2, text: "StandardEvaluationContext.java", type: "cls", note: "root object, variables, functions" },
+      { indent: 2, text: "SpelExpressionParser.java", type: "cls", note: "SpEL: #{bean.property}" },
+    ]
+  },
+  {
+    id: "aop",
+    label: "aop",
+    phase: "Phase 3",
+    bg: "#FAEEDA", color: "#633806",
+    desc: "Pointcuts, advice, JDK/CGLIB proxies, @AspectJ support",
+    tree: [
+      { indent: 0, text: "aop/", type: "dir" },
+      { indent: 1, text: "Advice.java", type: "iface", note: "marker interface" },
+      { indent: 1, text: "Pointcut.java", type: "iface", note: "getClassFilter(), getMethodMatcher()" },
+      { indent: 1, text: "Advisor.java", type: "iface", note: "getAdvice(), getPointcut()" },
+      { indent: 1, text: "PointcutAdvisor.java", type: "iface", note: "Advisor with a Pointcut" },
+      { indent: 1, text: "framework/", type: "dir" },
+      { indent: 2, text: "AopProxy.java", type: "iface", note: "getProxy()" },
+      { indent: 2, text: "AopProxyFactory.java", type: "iface", note: "createAopProxy(config)" },
+      { indent: 2, text: "ProxyFactory.java", type: "cls", note: "programmatic proxy creation" },
+      { indent: 2, text: "ProxyConfig.java", type: "cls", note: "exposeProxy, proxyTargetClass flags" },
+      { indent: 2, text: "AdvisedSupport.java", type: "cls", note: "holds target + advisor list" },
+      { indent: 2, text: "ReflectiveMethodInvocation.java", type: "cls", note: "walks interceptor chain via proceed()" },
+      { indent: 2, text: "JdkDynamicAopProxy.java", type: "cls", note: "java.lang.reflect.Proxy impl" },
+      { indent: 2, text: "CglibAopProxy.java", type: "cls", note: "Enhancer-based subclass proxy" },
+      { indent: 1, text: "interceptor/", type: "dir" },
+      { indent: 2, text: "MethodInterceptor.java", type: "iface", note: "invoke(MethodInvocation)" },
+      { indent: 2, text: "MethodBeforeAdviceInterceptor.java", type: "cls" },
+      { indent: 2, text: "AfterReturningAdviceInterceptor.java", type: "cls" },
+      { indent: 2, text: "ThrowsAdviceInterceptor.java", type: "cls" },
+      { indent: 1, text: "support/", type: "dir" },
+      { indent: 2, text: "AbstractAutoProxyCreator.java", type: "cls", note: "BeanPostProcessor — wraps beans in proxy" },
+      { indent: 2, text: "NameMatchMethodPointcut.java", type: "cls", note: "match by method name pattern" },
+      { indent: 2, text: "AspectJExpressionPointcut.java", type: "cls", note: "execution(* *.*(..)) parser" },
+      { indent: 2, text: "DefaultPointcutAdvisor.java", type: "cls" },
+      { indent: 1, text: "aspectj/", type: "dir" },
+      { indent: 2, text: "AspectJProxyFactory.java", type: "cls", note: "builds proxy from @Aspect class" },
+      { indent: 2, text: "AspectJAdvisorFactory.java", type: "iface" },
+      { indent: 2, text: "ReflectiveAspectJAdvisorFactory.java", type: "cls", note: "reflects @Before/@Around methods" },
+      { indent: 2, text: "InstantiationModelAwarePointcutAdvisorImpl.java", type: "cls" },
+      { indent: 1, text: "annotation/", type: "dir" },
+      { indent: 2, text: "Aspect.java", type: "ann", note: "@Aspect" },
+      { indent: 2, text: "Before.java", type: "ann", note: "@Before(\"execution(...)\")" },
+      { indent: 2, text: "After.java", type: "ann", note: "@After" },
+      { indent: 2, text: "Around.java", type: "ann", note: "@Around" },
+      { indent: 2, text: "Pointcut.java", type: "ann", note: "@Pointcut" },
+    ]
+  },
+  {
+    id: "web",
+    label: "web",
+    phase: "Phase 5–7",
+    bg: "#FAECE7", color: "#712B13",
+    desc: "DispatcherServlet, handler mapping, binding, view resolution, WebFlux",
+    tree: [
+      { indent: 0, text: "web/", type: "dir" },
+      { indent: 1, text: "servlet/", type: "dir" },
+      { indent: 2, text: "DispatcherServlet.java", type: "cls", note: "central front controller" },
+      { indent: 2, text: "HandlerMapping.java", type: "iface", note: "getHandler(request)" },
+      { indent: 2, text: "HandlerAdapter.java", type: "iface", note: "handle(request, response, handler)" },
+      { indent: 2, text: "HandlerExceptionResolver.java", type: "iface", note: "resolveException()" },
+      { indent: 2, text: "ViewResolver.java", type: "iface", note: "resolveViewName(name, locale)" },
+      { indent: 2, text: "View.java", type: "iface", note: "render(model, request, response)" },
+      { indent: 1, text: "servlet/mvc/", type: "dir" },
+      { indent: 2, text: "RequestMappingHandlerMapping.java", type: "cls", note: "scans @RequestMapping" },
+      { indent: 2, text: "RequestMappingHandlerAdapter.java", type: "cls", note: "invokes handler methods" },
+      { indent: 2, text: "HandlerMethod.java", type: "cls", note: "controller bean + method reference" },
+      { indent: 2, text: "RequestMappingInfo.java", type: "cls", note: "patterns + HTTP methods" },
+      { indent: 2, text: "ExceptionHandlerExceptionResolver.java", type: "cls", note: "@ExceptionHandler lookup" },
+      { indent: 1, text: "servlet/mvc/method/annotation/", type: "dir" },
+      { indent: 2, text: "RequestMappingHandlerAdapter.java", type: "cls" },
+      { indent: 2, text: "HandlerMethodArgumentResolver.java", type: "iface", note: "supportsParameter(), resolveArgument()" },
+      { indent: 2, text: "HandlerMethodReturnValueHandler.java", type: "iface" },
+      { indent: 2, text: "PathVariableMethodArgumentResolver.java", type: "cls" },
+      { indent: 2, text: "RequestParamMethodArgumentResolver.java", type: "cls" },
+      { indent: 2, text: "RequestBodyMethodArgumentResolver.java", type: "cls", note: "@RequestBody via Jackson" },
+      { indent: 2, text: "ResponseBodyMethodReturnValueHandler.java", type: "cls" },
+      { indent: 1, text: "bind/", type: "dir" },
+      { indent: 2, text: "WebDataBinder.java", type: "cls", note: "binds request params to model objects" },
+      { indent: 2, text: "WebDataBinderFactory.java", type: "iface" },
+      { indent: 2, text: "BindingResult.java", type: "iface", note: "holds validation errors" },
+      { indent: 2, text: "annotation/RequestMapping.java", type: "ann" },
+      { indent: 2, text: "annotation/PathVariable.java", type: "ann" },
+      { indent: 2, text: "annotation/RequestParam.java", type: "ann" },
+      { indent: 2, text: "annotation/RequestBody.java", type: "ann" },
+      { indent: 2, text: "annotation/ResponseBody.java", type: "ann" },
+      { indent: 2, text: "annotation/RestController.java", type: "ann" },
+      { indent: 2, text: "annotation/ExceptionHandler.java", type: "ann" },
+      { indent: 1, text: "reactive/", type: "dir" },
+      { indent: 2, text: "server/ServerRequest.java", type: "iface", note: "WebFlux equivalent of HttpServletRequest" },
+      { indent: 2, text: "server/ServerResponse.java", type: "iface" },
+      { indent: 2, text: "function/RouterFunction.java", type: "iface", note: "route(predicate, handler)" },
+      { indent: 2, text: "function/HandlerFunction.java", type: "iface", note: "Mono<ServerResponse> handle(ServerRequest)" },
+      { indent: 2, text: "function/router/RouterFunctions.java", type: "cls", note: "route() DSL builder" },
+    ]
+  },
+  {
+    id: "data",
+    label: "data",
+    phase: "Phase 6",
+    bg: "#E1F5EE", color: "#085041",
+    desc: "JdbcTemplate, DataAccessException hierarchy, @Transactional, propagation",
+    tree: [
+      { indent: 0, text: "data/", type: "dir" },
+      { indent: 1, text: "jdbc/", type: "dir" },
+      { indent: 2, text: "core/JdbcTemplate.java", type: "cls", note: "query(), update(), batchUpdate()" },
+      { indent: 2, text: "core/JdbcOperations.java", type: "iface" },
+      { indent: 2, text: "core/RowMapper.java", type: "iface", note: "mapRow(ResultSet rs, int rowNum)" },
+      { indent: 2, text: "core/ResultSetExtractor.java", type: "iface", note: "extractData(ResultSet)" },
+      { indent: 2, text: "core/RowCallbackHandler.java", type: "iface" },
+      { indent: 2, text: "datasource/DataSourceUtils.java", type: "cls", note: "getConnection(), releaseConnection()" },
+      { indent: 2, text: "datasource/DataSourceTransactionManager.java", type: "cls", note: "PlatformTransactionManager impl" },
+      { indent: 2, text: "support/SQLErrorCodeSQLExceptionTranslator.java", type: "cls", note: "vendor error code → DataAccessException" },
+      { indent: 1, text: "tx/", type: "dir" },
+      { indent: 2, text: "PlatformTransactionManager.java", type: "iface", note: "getTransaction(), commit(), rollback()" },
+      { indent: 2, text: "TransactionDefinition.java", type: "iface", note: "propagation, isolation, timeout, readOnly" },
+      { indent: 2, text: "TransactionStatus.java", type: "iface", note: "isNewTransaction(), setRollbackOnly()" },
+      { indent: 2, text: "TransactionInfo.java", type: "cls", note: "current tx metadata per thread" },
+      { indent: 2, text: "support/TransactionSynchronizationManager.java", type: "cls", note: "ThreadLocal resource binding" },
+      { indent: 2, text: "support/DefaultTransactionDefinition.java", type: "cls" },
+      { indent: 2, text: "interceptor/TransactionInterceptor.java", type: "cls", note: "AOP around advice for @Transactional" },
+      { indent: 2, text: "interceptor/TransactionAspectSupport.java", type: "cls", note: "core tx invocation logic" },
+      { indent: 2, text: "annotation/Transactional.java", type: "ann", note: "propagation, rollbackFor, readOnly" },
+      { indent: 2, text: "annotation/EnableTransactionManagement.java", type: "ann" },
+      { indent: 2, text: "annotation/TransactionManagementConfigurer.java", type: "iface" },
+      { indent: 1, text: "exception/", type: "dir" },
+      { indent: 2, text: "DataAccessException.java", type: "cls", note: "root unchecked exception" },
+      { indent: 2, text: "DataIntegrityViolationException.java", type: "cls", note: "FK, unique, not-null violations" },
+      { indent: 2, text: "DeadlockLoserDataAccessException.java", type: "cls" },
+      { indent: 2, text: "EmptyResultDataAccessException.java", type: "cls" },
+      { indent: 2, text: "QueryTimeoutException.java", type: "cls" },
+    ]
+  }
+];
+
+const container = document.getElementById('modules');
+const openState = {};
+modules.forEach(m => openState[m.id] = true);
+
+function typeClass(t) {
+  if (t === 'iface') return 'iface';
+  if (t === 'ann')   return 'ann';
+  if (t === 'dir')   return 'dir';
+  return 'cls';
+}
+function typePrefix(t) {
+  if (t === 'iface') return '«i» ';
+  if (t === 'ann')   return '@ ';
+  if (t === 'dir')   return '';
+  return '';
+}
+
+function render() {
+  container.innerHTML = '';
+  modules.forEach(m => {
+    const open = openState[m.id];
+    const sec = document.createElement('div');
+    sec.className = 'mod-section';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'mod-header';
+    hdr.style.background = m.bg;
+    hdr.innerHTML = `
+      <span class="chevron ${open ? 'open' : ''}" style="color:${m.color}">&#9658;</span>
+      <span class="mod-label" style="color:${m.color};font-family:var(--font-mono)">${m.label}/</span>
+      <span style="font-size:12px;color:${m.color};opacity:0.75">${m.desc}</span>
+      <span class="phase-pill" style="background:${m.bg};color:${m.color};border:0.5px solid ${m.color}40">${m.phase}</span>
+    `;
+    hdr.onclick = () => { openState[m.id] = !openState[m.id]; render(); };
+
+    const body = document.createElement('div');
+    body.className = 'tree-body' + (open ? '' : ' collapsed');
+
+    m.tree.forEach(row => {
+      const line = document.createElement('div');
+      line.className = `pkg indent${row.indent}`;
+
+      const indentChars = ['', '├─ ', '│  ├─ ', '│  │  '];
+      const prefix = indentChars[row.indent] || '';
+
+      const spanClass = typeClass(row.type);
+      const typeP = typePrefix(row.type);
+
+      let html = `<span style="color:var(--color-text-tertiary)">${prefix}</span>`;
+      html += `<span class="${spanClass}">${typeP}${row.text}</span>`;
+      if (row.note) html += `<span class="note">// ${row.note}</span>`;
+      line.innerHTML = html;
+      body.appendChild(line);
+    });
+
+    sec.appendChild(hdr);
+    sec.appendChild(body);
+    container.appendChild(sec);
+  });
+}
+
+render();
+</script>
