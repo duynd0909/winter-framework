@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans>
+
+    <!-- Setter injection: primitive values only -->
+    <bean id="address" class="com.winter.example.Address">
+        <property name="city"   value="Hanoi"/>
+        <property name="street" value="123 Tran Hung Dao"/>
+    </bean>
+
+    <!-- Setter injection: primitive + bean reference -->
+    <bean id="person" class="com.winter.example.Person">
+        <property name="name"    value="Duy"/>
+        <property name="age"     value="25"/>
+        <property name="address" ref="address"/>
+    </bean>
+
+    <!-- Setter injection: bean reference only -->
+    <bean id="userService" class="com.winter.example.UserService">
+        <property name="person" ref="person"/>
+    </bean>
+
+    <!-- Constructor injection: String + int -->
+    <bean id="product" class="com.winter.example.Product">
+        <constructor-arg index="0" value="Laptop"/>
+        <constructor-arg index="1" value="1500"/>
+    </bean>
+
+    <!-- Prototype scope: new instance on every getBean -->
+    <bean id="tempAddress" class="com.winter.example.Address" scope="prototype">
+        <property name="city" value="HCMC"/>
+    </bean>
+
+</beans>

@@ -1,6 +1,5 @@
 package com.winter.beans.factory.config;
 
-import com.winter.beans.factory.constant.BeanScope;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,10 +16,9 @@ import java.util.Map;
 @Data
 public class BeanDefinition {
     private String beanClassName;
+    private String scope = "singleton";
     @Builder.Default
-    private BeanScope scope = BeanScope.SINGLETON;
-    @Builder.Default
-    private List<ConstructorArgumentValues> constructorArgs = new ArrayList<>();
+    private List<ConstructorArgumentValue> constructorArgs = new ArrayList<>();
     @Builder.Default
     private Map<String, Object> propertyValues = new LinkedHashMap<>();
     private String initMethodName;
